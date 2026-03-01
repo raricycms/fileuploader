@@ -1,0 +1,28 @@
+{
+  "server": {
+    "port": 3000,
+    "sessionSecret": "your-super-secret-session-key-change-this-in-production"
+  },
+  "auth": {
+    "username": "user1",
+    "password": "user1123456"
+  },
+  "uploads": {
+    "maxFileSize": 100,
+    "allowedMimeTypes": [
+      "image/*",
+      "application/pdf",
+      "text/plain",
+      "application/msword",
+      "application/vnd.ms-excel",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "application/zip",
+      "application/x-rar-compressed"
+    ]
+  },
+  "files": {
+    "publicDir": "./files/public",
+    "privateDir": "./files/private"
+  }
+}

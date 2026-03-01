@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文件共享工具</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>文件共享工具</h1>
+            <div id="auth-section">
+                <div id="login-form" class="hidden">
+                    <input type="text" id="username" placeholder="用户名">
+                    <input type="password" id="password" placeholder="密码">
+                    <button onclick="login()">登录</button>
+                </div>
+                <div id="user-info" class="hidden">
+                    <span>欢迎, <span id="current-user"></span></span>
+                    <button onclick="logout()">登出</button>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <div class="file-controls">
+                <div class="tab-buttons">
+                    <button class="tab-btn active" onclick="switchTab('public')">公开文件</button>
+                    <button class="tab-btn" onclick="switchTab('private')">私密文件</button>
+                </div>
+                
+                <div id="upload-section" class="hidden">
+                    <div class="upload-controls">
+                        <select id="file-type">
+                            <option value="public">公开文件</option>
+                            <option value="private">私密文件</option>
+                        </select>
+                        <input type="file" id="file-input" multiple>
+                        <button onclick="uploadFiles()">上传</button>
+                        <button onclick="createFolder()">新建文件夹</button>
+                    </div>
+                    <div id="upload-progress" class="hidden">
+                        <div class="progress-bar">
+                            <div class="progress"></div>
+                        </div>
+                        <span id="progress-text">上传中...</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="breadcrumb" id="breadcrumb">
+                <span class="breadcrumb-item" onclick="navigateTo('')">根目录</span>
+            </div>
+
+            <div class="file-list-container">
+                <div id="file-list">
+                    <div class="loading">加载中...</div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

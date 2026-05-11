@@ -64,11 +64,28 @@ const storage = multer.diskStorage({
     cb(null, uploadPath);
   },
   filename: (req, file, cb) => {
-    // 安全文件名处理：移除路径遍历字符
-    const safeFilename = file.originalname
-      .replace(/[\\/:*?"<>|]/g, '_')  // 移除非法字符
-      .replace(/\.\./g, '_')          // 移除路径遍历
-      .substring(0, 255);              // 限制文件名长度
+    // 安全文件名处理：正确处理中文编码
+    let safeFilename = file.originalname;
+    
+    // 确保文件名使用正确的编码
+    if (Buffer.isBuffer(safeFilename)) {
+      safeFilename = safeFilename.toString('utf8');
+    }
+    
+    // 移除路径遍历
+    safeFilename = safeFilename.replace(/\.\./g, '_');
+    
+    // 移除Windows非法字符（保留中文）
+    safeFilename = safeFilename.replace(/[\\/:*?"<>|]/g, '_');
+    
+    // 限制文件名长度
+    safeFilename = safeFilename.substring(0, 255);
+    
+    // 如果文件名为空，使用时间戳
+    if (!safeFilename || safeFilename.trim() === '') {
+      safeFilename = 'file_' + Date.now();
+    }
+    
     cb(null, safeFilename);
   }
 });
@@ -141,16 +158,22 @@ app.get('/api/files/:type', (req, res) => {
       return res.status(404).json({ error: '路径不存在' });
     }
     
-    const files = fs.readdirSync(targetPath, { withFileTypes: true }).map(dirent => {
+    const files = fs.readdirSync(targetPath, { withFileTypes: true, encoding: 'utf8' }).map(dirent => {
       const fullPath = path.join(targetPath, dirent.name);
       const stats = fs.statSync(fullPath);
       
+      // 确保文件名使用正确的编码
+      let fileName = dirent.name;
+      if (Buffer.isBuffer(fileName)) {
+        fileName = fileName.toString('utf8');
+      }
+      
       return {
-        name: dirent.name,
+        name: fileName,
         isDirectory: dirent.isDirectory(),
         size: stats.size,
         modified: stats.mtime,
-        path: path.join(subpath, dirent.name).replace(/\\/g, '/'),
+        path: path.join(subpath, fileName).replace(/\\/g, '/'),
         type: type
       };
     });
@@ -167,22 +190,22 @@ app.post('/api/upload', requireAuth, upload.single('file'), (req, res) => {
     return res.status(400).json({ error: '没有选择文件' });
   }
   
-  // 文件类型安全检查
-  const allowedTypes = config.uploads.allowedMimeTypes || [];
-  if (allowedTypes.length > 0) {
+  // 文件类型安全检查（黑名单方式）
+  const blockedTypes = config.uploads.blockedMimeTypes || [];
+  if (blockedTypes.length > 0) {
     const fileMimeType = req.file.mimetype;
-    const isAllowed = allowedTypes.some(allowedType => {
-      if (allowedType.endsWith('/*')) {
-        const baseType = allowedType.slice(0, -2);
+    const isBlocked = blockedTypes.some(blockedType => {
+      if (blockedType.endsWith('/*')) {
+        const baseType = blockedType.slice(0, -2);
         return fileMimeType.startsWith(baseType);
       }
-      return fileMimeType === allowedType;
+      return fileMimeType === blockedType;
     });
     
-    if (!isAllowed) {
-      // 删除已上传的不安全文件
+    if (isBlocked) {
+      // 删除已上传的危险文件
       fs.unlinkSync(req.file.path);
-      return res.status(400).json({ error: '不支持的文件类型' });
+      return res.status(400).json({ error: '禁止上传的文件类型' });
     }
   }
   
@@ -220,6 +243,9 @@ app.get('/api/download/:type/*', (req, res) => {
     return res.status(400).json({ error: '不能下载文件夹' });
   }
   
+  // 正确处理中文文件名下载
+  const filename = path.basename(fullPath);
+  res.setHeader('Content-Disposition', `attachment; filename*=UTF-8''${encodeURIComponent(filename)}`);
   res.download(fullPath);
 });
 

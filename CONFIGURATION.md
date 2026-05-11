@@ -20,16 +20,8 @@
   },
   "uploads": {
     "maxFileSize": 100,
-    "allowedMimeTypes": [
-      "image/*",
-      "application/pdf",
-      "text/plain",
-      "application/msword",
-      "application/vnd.ms-excel",
-      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      "application/zip",
-      "application/x-rar-compressed"
+    "blockedMimeTypes": [
+      "application/x-executable"
     ]
   },
   "files": {
@@ -51,7 +43,7 @@
 
 ### uploads 配置
 - `maxFileSize`: 最大文件大小（MB，默认：100MB）
-- `allowedMimeTypes`: 允许上传的文件类型列表
+- `blockedMimeTypes`: 禁止上传的危险文件类型列表（黑名单）
 
 ### files 配置
 - `publicDir`: 公开文件存储目录
